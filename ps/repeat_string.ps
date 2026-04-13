@@ -1,0 +1,12 @@
+%!PS
+% repeat_string.ps - Repeat a string N times using PostScript repeat operator
+% Usage: gs -q -dNODISPLAY -dBATCH -sINPUT=hello -sREPEATS=3 ps/repeat_string.ps
+%
+% Demonstrates: repeat loop, print, cvi (convert to integer)
+
+/input INPUT def
+/n REPEATS cvi def
+
+n { input print } repeat
+(\n) print
+quit

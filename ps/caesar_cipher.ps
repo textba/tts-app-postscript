@@ -1,0 +1,35 @@
+%!PS
+% caesar_cipher.ps - Apply a Caesar cipher shift to a string
+% Usage: gs -q -dNODISPLAY -dBATCH -sINPUT=hello -sSHIFT=3 ps/caesar_cipher.ps
+%
+% Demonstrates: mod, arithmetic on char codes, forall, if/ifelse, def
+
+/input INPUT def
+/shift SHIFT cvi def
+
+/caesar {
+  dup length string /result exch def
+  /idx 0 def
+  {
+    /ch exch def
+    ch 65 ge ch 90 le and {
+      % uppercase letter
+      ch 65 sub shift add 26 mod 65 add
+    } {
+      ch 97 ge ch 122 le and {
+        % lowercase letter
+        ch 97 sub shift add 26 mod 97 add
+      } {
+        ch
+      } ifelse
+    } ifelse
+    result exch idx exch put
+    /idx idx 1 add def
+  } forall
+  result
+} def
+
+input caesar
+print
+(\n) print
+quit

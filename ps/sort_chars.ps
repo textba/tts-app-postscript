@@ -1,0 +1,30 @@
+%!PS
+% sort_chars.ps - Sort the characters of a string (bubble sort)
+% Usage: gs -q -dNODISPLAY -dBATCH -sINPUT=dcba ps/sort_chars.ps
+%
+% Demonstrates: nested for loops, get, put, exch, gt (comparison), def
+
+/input INPUT def
+
+/sortchars {
+  dup length /len exch def
+  dup length string copy /arr exch def
+  0 1 len 2 sub {
+    /i exch def
+    i 1 add 1 len 1 sub {
+      /j exch def
+      arr i get arr j get gt {
+        % swap arr[i] and arr[j]
+        arr i get /tmp exch def
+        arr i arr j get put
+        arr j tmp put
+      } if
+    } for
+  } for
+  arr
+} def
+
+input sortchars
+print
+(\n) print
+quit

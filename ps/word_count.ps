@@ -1,0 +1,30 @@
+%!PS
+% word_count.ps - Count words in a string using PostScript
+% Usage: gs -q -dNODISPLAY -dBATCH -sINPUT="hello world foo" ps/word_count.ps
+%
+% Demonstrates: forall, boolean flags, counter, eq operator
+
+/input INPUT def
+
+/countwords {
+  /count 0 def
+  /inword false def
+  {
+    32 eq  % is space?
+    {
+      inword { /count count 1 add def } if
+      /inword false def
+    }
+    {
+      /inword true def
+    } ifelse
+  } forall
+  % count last word if we ended inside a word
+  inword { /count count 1 add def } if
+  count
+} def
+
+input countwords
+20 string cvs print
+(\n) print
+quit

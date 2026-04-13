@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PostScript TTS</title>
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}" />
+  <meta name="theme-color" content="#7c3aed" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icon-192.png') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <main>
+    <h1>%!PS &mdash; PostScript TTS</h1>
+    <p class="subtitle">Text processing powered by Ghostscript &middot; Stack-based since 1982</p>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="ps">PostScript Tools</button>
+      {% if has_openai %}
+      <button class="mode-tab" data-mode="ai">Ask AI</button>
+      {% endif %}
+    </div>
+
+    <!-- PostScript tools mode -->
+    <div id="modePs" class="mode-panel">
+      <div class="feature-selector">
+        <label>
+          Feature
+          <select id="featureSelect">
+            {% for f in features %}
+            <option value="{{ f.id }}">{{ f.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+
+      <div id="featureDescription" class="feature-description"></div>
+      <div id="operatorTags" class="operator-tags"></div>
+
+      <div id="featureFields" class="feature-fields"></div>
+
+      <button id="runPsBtn" class="run-ps-btn">Run PostScript</button>
+
+      <div id="psResultArea" class="ps-result-area" hidden>
+        <label>Result</label>
+        <div id="psResult" class="ps-result"></div>
+      </div>
+
+      <button id="viewSourceBtn" class="view-source-btn">View .ps Source</button>
+      <pre id="psSourceCode" class="ps-source" hidden></pre>
+
+      <hr class="divider" />
+
+      <h3 class="tts-heading">Speak the Result</h3>
+      <textarea id="ttsText" rows="3" placeholder="PostScript result will appear here for TTS..."></textarea>
+    </div>
+
+    <!-- AI mode -->
+    {% if has_openai %}
+    <div id="modeAi" class="mode-panel" hidden>
+      <div id="historyPanel" class="history-panel">
+        <h3>Previous Questions</h3>
+        <div id="historyList"></div>
+      </div>
+      <textarea id="aiQuestion" rows="3" placeholder="Ask AI a question..."></textarea>
+      <div class="ai-length-controls">
+        <label>
+          Response length
+          <select id="aiLengthMode">
+            <option value="characters">By characters</option>
+            <option value="duration">By video duration</option>
+          </select>
+        </label>
+        <label id="aiCharsLabel">
+          Characters
+          <input id="aiChars" type="number" value="1700" min="200" max="20000" step="200" />
+        </label>
+        <label id="aiDurationLabel" hidden>
+          Seconds
+          <input id="aiDuration" type="number" value="150" min="15" max="600" step="15" />
+        </label>
+      </div>
+      <button id="askAiBtn" class="ask-ai-btn">Ask AI</button>
+      <textarea id="aiAnswer" rows="4" placeholder="AI answer will appear here (you can edit it)..." readonly></textarea>
+    </div>
+    {% endif %}
+
+    <div class="controls">
+      <label>
+        Voice
+        <select id="elVoice">
+          {% for v in el_voices %}
+            <option value="{{ v.id }}" {% if v.id == "Cedric" %}selected{% endif %}>{{ v.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>
+        Orientation
+        <select id="orientation">
+          <option value="portrait">Portrait</option>
+          <option value="landscape">Landscape</option>
+        </select>
+      </label>
+
+      <label>
+        Resolution
+        <select id="resolution">
+          <option value="1080p">1080p</option>
+          <option value="720p">720p</option>
+        </select>
+      </label>
+
+      <label class="checkbox-label">
+        <input type="checkbox" id="generateVideo" />
+        Generate Video
+      </label>
+
+      <button id="speak">Speak</button>
+    </div>
+
+    <div class="playback">
+      <video id="videoPlayer" controls hidden></video>
+      <audio id="player" controls></audio>
+      <a id="download" class="download-btn" download="speech.mp3" hidden>Download MP3</a>
+      <a id="downloadVideo" class="download-btn video" download="speech.mp4" hidden>Download Video</a>
+    </div>
+    <p id="status"></p>
+    <details open>
+      <summary style="color:#94a3b8;cursor:pointer;font-size:0.8rem;margin-top:1rem;">Debug Log</summary>
+      <pre id="debugLog" style="background:#0a0e1a;color:#6ee7b7;padding:0.5rem;border-radius:6px;font-size:0.7rem;max-height:300px;overflow-y:auto;white-space:pre-wrap;"></pre>
+    </details>
+  </main>
+  <script>
+    // Feature metadata passed from Flask
+    const FEATURES = {{ features | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/static/sw.js");
+    }
+  </script>
+
+<footer id="project-metadata-footer" style="margin-top:2rem;padding:1rem;border-top:1px solid #334155;font-size:0.65rem;color:#64748b;font-family:monospace;line-height:1.8;text-align:center;">
+  Language: <strong style="color:#94a3b8;">PostScript</strong> &middot;
+  Port: <strong style="color:#94a3b8;">5076</strong> &middot;
+  Path: <strong style="color:#94a3b8;">/Users/n/tts-app-postscript</strong><br>
+  GitHub: <a href="https://github.com/nathanleg/tts-app-postscript" style="color:#3b82f6;">https://github.com/nathanleg/tts-app-postscript</a><br>
+  Part of the TTS App in 97 Languages project &middot; Built with Claude Code &middot; April 2026
+</footer>
+</body>
+</html>

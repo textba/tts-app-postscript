@@ -1,0 +1,11 @@
+%!PS
+% char_count.ps - Count characters in a string
+% Usage: gs -q -dNODISPLAY -dBATCH -sINPUT="hello" ps/char_count.ps
+%
+% Demonstrates: length operator, cvs (convert to string)
+
+/input INPUT def
+input length
+20 string cvs print
+(\n) print
+quit

@@ -1,0 +1,21 @@
+%!PS
+% substring.ps - Extract a substring from a string
+% Usage: gs -q -dNODISPLAY -dBATCH -sINPUT="hello world" -sSTART=3 -sLENGTH=5 ps/substring.ps
+%
+% Demonstrates: getinterval, cvi, string slicing
+
+/input INPUT def
+/start START cvi def
+/sublen LENGTH cvi def
+
+% Clamp to valid range
+/maxlen input length start sub def
+sublen maxlen gt { /sublen maxlen def } if
+start input length ge { /sublen 0 def /start 0 def } if
+
+sublen 0 gt {
+  input start sublen getinterval
+  print
+} if
+(\n) print
+quit

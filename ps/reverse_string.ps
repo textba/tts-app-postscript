@@ -1,0 +1,24 @@
+%!PS
+% reverse_string.ps - Reverse a string using PostScript stack operations
+% Usage: gs -q -dNODISPLAY -dBATCH -sINPUT=hello ps/reverse_string.ps
+%
+% Demonstrates: string manipulation, loop, stack push/pop, put/get
+
+/input INPUT def
+
+/reverse {
+  dup length /len exch def
+  len string /result exch def
+  0 1 len 1 sub {
+    /i exch def
+    input i get
+    result len 1 sub i sub 3 -1 roll put
+  } for
+  result
+} def
+
+input reverse
+(\n) print
+print
+(\n) print
+quit

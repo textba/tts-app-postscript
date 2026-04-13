@@ -1,0 +1,26 @@
+%!PS
+% replace_char.ps - Replace all occurrences of one char with another
+% Usage: gs -q -dNODISPLAY -dBATCH -sINPUT="hello world" -sFROMCH=o -sTOCH=0 ps/replace_char.ps
+%
+% Demonstrates: forall, ifelse, get (index into string), put, eq
+
+/input INPUT def
+/fromch FROMCH 0 get def
+/toch TOCH 0 get def
+
+/replacechar {
+  dup length string /result exch def
+  /idx 0 def
+  {
+    dup fromch eq
+    { pop toch } if
+    result exch idx exch put
+    /idx idx 1 add def
+  } forall
+  result
+} def
+
+input replacechar
+print
+(\n) print
+quit

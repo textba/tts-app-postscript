@@ -1,0 +1,26 @@
+%!PS
+% palindrome.ps - Check if a string is a palindrome
+% Usage: gs -q -dNODISPLAY -dBATCH -sINPUT=racecar ps/palindrome.ps
+%
+% Demonstrates: stack dup, get, eq, loop, boolean logic, if/else
+
+/input INPUT def
+
+/ispalindrome {
+  /str exch def
+  /len str length def
+  /result true def
+  0 1 len 2 idiv 1 sub {
+    /i exch def
+    str i get
+    str len 1 sub i sub get
+    ne { /result false def } if
+  } for
+  result
+} def
+
+input ispalindrome
+{ (true) } { (false) } ifelse
+print
+(\n) print
+quit
